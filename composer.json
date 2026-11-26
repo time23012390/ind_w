@@ -1,0 +1,6 @@
+{
+    "require": {
+        "twig/twig": "^3.30",
+        "phpmailer/phpmailer": "^7.2"
+    }
+}
