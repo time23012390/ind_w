@@ -1,0 +1,304 @@
+
+{% extends "layouts/base.twig" %}
+
+{% block title %}RPG Clicker | Персонаж{% endblock %}
+
+{% block content %}
+
+<section class="game-container">
+
+    {% if character is null %}
+
+        <div class="errors">
+            <p>У вашего аккаунта пока нет персонажа.</p>
+            <p>Обратитесь к администратору или проверьте регистрацию.</p>
+        </div>
+
+    {% else %}
+
+        <header class="player-header">
+            <div>
+                <p class="player-subtitle">ПРОФИЛЬ ИГРОКА</p>
+                <h1>{{ user.username }}</h1>
+                <span class="level-label">
+                    Уровень {{ character.level }}
+                </span>
+            </div>
+
+            <div class="gold-display">
+                ✦ {{ character.gold }} золота
+            </div>
+        </header>
+
+        <div class="game-layout">
+
+            <section class="character-panel">
+
+                <h2>Характеристики</h2>
+
+                <div class="character-progress">
+
+                    <div class="progress-heading">
+                        <span>Здоровье</span>
+                        <span>{{ character.hp }} / {{ character.max_hp }}</span>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill health-fill"
+                             style="width: {{ hp_percent }}%">
+                        </div>
+                    </div>
+
+                    <div class="progress-heading">
+                        <span>Опыт</span>
+                        <span>{{ character.xp }} / {{ character.max_xp }}</span>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill xp-fill"
+                             style="width: {{ xp_percent }}%">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <span>⚔</span>
+                        <small>Атака</small>
+                        <strong>{{ character.attack }}</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>🛡</span>
+                        <small>Защита</small>
+                        <strong>{{ character.defense }}</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>♥</span>
+                        <small>Макс. HP</small>
+                        <strong>{{ character.max_hp }}</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>✦</span>
+                        <small>Уровень</small>
+                        <strong>{{ character.level }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="upgrade-section">
+                    <h3>Улучшения</h3>
+
+                    <form method="POST" action="/upgrade.php">
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token }}">
+                        <input type="hidden" name="stat" value="attack">
+
+                        <button type="submit" class="upgrade-button">
+                            ⚔ Улучшить атаку
+                        </button>
+                    </form>
+
+                    <form method="POST" action="/upgrade.php">
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token }}">
+                        <input type="hidden" name="stat" value="defense">
+
+                        <button type="submit" class="upgrade-button">
+                            🛡 Улучшить защиту
+                        </button>
+                    </form>
+                </div>
+
+            </section>
+
+            <section class="enemy-container">
+
+                <h2>Противник</h2>
+
+                {% if enemy is not same as(false) %}
+
+                    <h3>{{ enemy.name }}</h3>
+
+                    <p>{{ enemy.description }}</p>
+
+                    <div class="stat-bar">
+
+                        <div class="stat-label">
+                            <span>Здоровье противника</span>
+                            <span>
+                                {{ enemy.current_hp }} / {{ enemy.max_hp }}
+                            </span>
+                        </div>
+
+                        <div class="progress-bar">
+                            <div class="progress-fill health-fill"
+                                 style="width: {{ (enemy.current_hp / enemy.max_hp * 100)|round }}%">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="enemy-stats">
+                        <span>⚔ Атака: {{ enemy.attack }}</span>
+                        <span>🛡 Защита: {{ enemy.defense }}</span>
+                    </div>
+
+                    {% if message %}
+                        <p class="battle-message">{{ message }}</p>
+                    {% endif %}
+
+                    {% if enemy.defeated %}
+
+                        <p class="victory-message">Противник побеждён!</p>
+
+                        <form method="POST" action="/next_enemy.php">
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token }}">
+
+                            <button type="submit" class="battle-button">
+                                Следующий противник
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <form method="POST" action="/attack.php">
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token }}">
+
+                            <button type="submit" class="battle-button">
+                                ⚔ Атаковать
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <p>В базе данных пока нет противников.</p>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+        <section class="inventory-panel">
+
+            <div class="inventory-heading">
+                <h2>Инвентарь</h2>
+                <span>
+                    {{ inventory is defined ? inventory|length : 0 }} предметов
+                </span>
+            </div>
+
+            {% if inventory is defined and inventory|length > 0 %}
+
+                <div class="inventory-grid">
+
+                    {% for item in inventory %}
+
+                        <article class="item-card rarity-{{ item.rarity }}">
+
+                            <div class="item-heading">
+                                <span>{{ item.type }}</span>
+
+                                {% if item.is_equipped %}
+                                    <span class="equipped-label">Надето</span>
+                                {% endif %}
+                            </div>
+
+                            <h3>{{ item.name }}</h3>
+
+                            <p class="item-rarity">{{ item.rarity }}</p>
+
+                            <p class="item-bonus">
+                                Бонус: +{{ item.stat_bonus ?? 0 }}
+                            </p>
+
+                            <p class="item-description">
+                                {{ item.description ?? 'Нет описания' }}
+                            </p>
+
+                            {% if item.is_equipped %}
+
+                                <form method="POST" action="/inventory.php">
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token }}">
+                                    <input type="hidden"
+                                           name="inventory_id"
+                                           value="{{ item.inventory_id }}">
+                                    <input type="hidden"
+                                           name="action"
+                                           value="unequip">
+
+                                    <button class="item-button secondary-button"
+                                            type="submit">
+                                        Снять
+                                    </button>
+                                </form>
+
+                            {% else %}
+
+                                <form method="POST" action="/inventory.php">
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token }}">
+                                    <input type="hidden"
+                                           name="inventory_id"
+                                           value="{{ item.inventory_id }}">
+                                    <input type="hidden"
+                                           name="action"
+                                           value="equip">
+
+                                    <button class="item-button"
+                                            type="submit">
+                                        Экипировать
+                                    </button>
+                                </form>
+
+                            {% endif %}
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-inventory">
+                    <span>◇</span>
+                    <p>Инвентарь пока пуст</p>
+                    <small>Побеждайте противников, чтобы получать предметы.</small>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+    <form method="POST" action="/logout.php" class="logout-form">
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <button type="submit" class="logout-button">
+            Выйти из аккаунта
+        </button>
+    </form>
+
+</section>
+
+{% endblock %}

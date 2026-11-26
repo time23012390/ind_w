@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}RPG Clicker{% endblock %}</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>RPG Clicker</h1>
+        <nav>
+            <a href="/index.php">Main</a>
+            <a href="/leaderboard.php">Best players</a>
+            {% if current_user %}
+                <a href="/game.php">Game</a>
+                {% if current_user.role == 'admin' %}
+                    <a href="/admin.php">Admin</a>
+                {% endif %}
+                <form method="POST" action="/logout.php" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Logout ({{ current_user.username }})</button>
+                </form>
+            {% else %}
+                <a href="/register.php">Registration</a>
+                <a href="/login.php">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {%  block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>RPG Clicker</p>
+    </footer>
+</body>
+</html>

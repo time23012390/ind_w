@@ -1,0 +1,27 @@
+{% extends "layouts/base.twig" %}
+
+{% block title %}Подтверждение доступа{% endblock %}
+
+{% block content %}
+<section class="auth-container">
+    <h2>Вход в панель администратора</h2>
+    <p>Введите дополнительный пароль администратора.</p>
+
+    {% if errors is not empty %}
+        <div class="errors">
+            {% for error in errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST" action="/admin_auth.php">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label for="admin_password">Пароль администратора</label>
+        <input type="password" id="admin_password" name="admin_password" required>
+
+        <button type="submit">Подтвердить</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "layouts/base.twig" %}
+
+{% block title %}Лучшие игроки — RPG Clicker{% endblock %}
+
+{% block content %}
+
+<section class="leaderboard">
+    <h2>Таблица лучших игроков</h2>
+
+    <p>Десять лучших игроков по уровню и накопленному опыту.</p>
+
+    {% if players is empty %}
+
+        <p>Пока нет зарегистрированных игроков.</p>
+
+    {% else %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Место</th>
+                    <th>Игрок</th>
+                    <th>Уровень</th>
+                    <th>Опыт</th>
+                    <th>Золото</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for player in players %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ player.username }}</td>
+                        <td>{{ player.level }}</td>
+                        <td>{{ player.xp }}</td>
+                        <td>{{ player.gold }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% endif %}
+</section>
+
+{% endblock %}

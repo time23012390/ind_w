@@ -1,0 +1,20 @@
+{% extends "layouts/base.twig" %}
+
+{% block title %}Панель администратора{% endblock %}
+
+{% block content %}
+
+<section class="admin-panel">
+    <h2>Панель администратора</h2>
+
+    <p>Добро пожаловать, {{ user.username }}!</p>
+
+    <h3>Управление приложением</h3>
+
+    <div class="admin-menu">
+        <a href="/admin_items.php">Управление предметами</a>
+        <a href="/admin_users.php">Пользователи и создание администраторов</a>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "layouts/base.twig" %}
+
+{% block title %}RPG Clicker | Главная{% endblock %}
+
+{% block content %}
+
+<section class="leaderboard">
+    <h2>RPG Clicker</h2>
+    <p>Сражайтесь с противниками, получайте золото, опыт и предметы.</p>
+    {% if not current_user %}
+        <p><a href="/register.php">Зарегистрироваться</a> или <a href="/login.php">войти</a>, чтобы начать игру.</p>
+    {% endif %}
+</section>
+
+<section class="leaderboard">
+    <h3>Лучшие игроки</h3>
+
+    {% if players is empty %}
+        <p>Пока нет зарегистрированных игроков.</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr><th>Место</th><th>Игрок</th><th>Уровень</th><th>Опыт</th></tr>
+            </thead>
+            <tbody>
+                {% for player in players %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ player.username }}</td>
+                        <td>{{ player.level }}</td>
+                        <td>{{ player.xp }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p><a href="/leaderboard.php">Весь рейтинг</a></p>
+    {% endif %}
+</section>
+
+<section class="leaderboard">
+    <h3>Бестиарий</h3>
+
+    {% if enemies is empty %}
+        <p>В базе данных пока нет противников.</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr><th>Имя</th><th>Здоровье</th><th>Атака</th><th>Защита</th><th>Награда</th></tr>
+            </thead>
+            <tbody>
+                {% for enemy in enemies %}
+                    <tr>
+                        <td>{{ enemy.name }}</td>
+                        <td>{{ enemy.max_hp }}</td>
+                        <td>{{ enemy.attack }}</td>
+                        <td>{{ enemy.defense }}</td>
+                        <td>{{ enemy.gold_reward }} золота, {{ enemy.xp_reward }} опыта</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</section>
+
+<section class="leaderboard">
+    <h3>Каталог предметов</h3>
+
+    <form method="GET" action="/index.php">
+        <label for="search-name">Название:</label>
+        <input type="text" id="search-name" name="name" value="{{ filters.name }}" maxlength="100">
+
+        <label for="search-type">Тип:</label>
+        <select id="search-type" name="type">
+            <option value="">Все типы</option>
+            <option value="weapon" {% if filters.type == 'weapon' %}selected{% endif %}>Оружие</option>
+            <option value="armor" {% if filters.type == 'armor' %}selected{% endif %}>Броня</option>
+            <option value="artifact" {% if filters.type == 'artifact' %}selected{% endif %}>Артефакт</option>
+            <option value="consumable_material" {% if filters.type == 'consumable_material' %}selected{% endif %}>Расходуемый материал</option>
+        </select>
+
+        <label for="search-rarity">Редкость:</label>
+        <select id="search-rarity" name="rarity">
+            <option value="">Любая редкость</option>
+            <option value="common" {% if filters.rarity == 'common' %}selected{% endif %}>Обычный</option>
+            <option value="rare" {% if filters.rarity == 'rare' %}selected{% endif %}>Редкий</option>
+            <option value="epic" {% if filters.rarity == 'epic' %}selected{% endif %}>Эпический</option>
+            <option value="mythic" {% if filters.rarity == 'mythic' %}selected{% endif %}>Мифический</option>
+            <option value="legendary" {% if filters.rarity == 'legendary' %}selected{% endif %}>Легендарный</option>
+        </select>
+
+        <button type="submit">Найти</button>
+        <a href="/index.php">Сбросить</a>
+    </form>
+
+    {% if items is empty %}
+        <p>Предметы не найдены.</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr><th>Название</th><th>Тип</th><th>Бонус</th><th>Редкость</th><th>Описание</th></tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.type }}</td>
+                        <td>{{ item.stat_bonus }}</td>
+                        <td>{{ item.rarity }}</td>
+                        <td>{{ item.description }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</section>
+
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "layouts/base.twig" %}
+
+{% block title %}Registration | RPG Clicker{% endblock %}
+
+{% block content %}
+
+    <section class="auth-container">
+        <h2>Account creation</h2>
+        {% if errors is defined and  errors is not empty %}
+            <div class="errors">
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <form method="POST" action="/register.php">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" minlength="3" maxlength="20" value="{{ old.username }}" required>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="{{ old.email }}" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" minlength="10" maxlength="64" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s])\S{10,64}" title="10–64 символа: строчная и заглавная буква, цифра, спецсимвол, без пробелов" required>
+
+            <label for="captcha">Капча: сколько будет {{ captcha_question() }} ?</label>
+            <input type="text" id="captcha" name="captcha" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" autocomplete="off" required>
+            <button type="submit">Registration</button>
+        </form>
+        <p>Are you already hava an account?
+            <a href="/login.php">Login</a>
+        </p>
+    </section>
+
+{% endblock %}

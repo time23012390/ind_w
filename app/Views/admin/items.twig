@@ -1,0 +1,235 @@
+
+{% extends "layouts/base.twig" %}
+
+{% block title %}Управление предметами{% endblock %}
+
+{% block content %}
+
+<section class="admin-panel">
+    <h2>Управление предметами</h2>
+
+    <p><a href="/admin.php">Назад в панель администратора</a></p>
+
+    {% if errors is not empty %}
+        <div class="error-message">
+            {% for error in errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <h3>
+        {% if editing is not same as(false) %}
+            Редактирование предмета
+        {% else %}
+            Добавление предмета
+        {% endif %}
+    </h3>
+
+    <form method="POST" action="/admin_items.php">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        {% if editing is not same as(false) %}
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="id" value="{{ editing.id }}">
+        {% else %}
+            <input type="hidden" name="action" value="create">
+        {% endif %}
+
+        <label for="name">Название:</label>
+        <input
+            type="text"
+            id="name"
+            name="name"
+            maxlength="100"
+            minlength="2"
+            required
+            value="{{ old.name|default(editing.name|default('')) }}"
+        >
+
+        <label for="type">Тип:</label>
+        <select id="type" name="type" required>
+            <option value="">Выберите тип</option>
+            <option value="weapon"
+                {% if old.type|default(editing.type|default('')) == 'weapon' %}selected{% endif %}>
+                Оружие
+            </option>
+            <option value="armor"
+                {% if old.type|default(editing.type|default('')) == 'armor' %}selected{% endif %}>
+                Броня
+            </option>
+            <option value="artifact"
+                {% if old.type|default(editing.type|default('')) == 'artifact' %}selected{% endif %}>
+                Артефакт
+            </option>
+            <option value="consumable_material"
+                {% if old.type|default(editing.type|default('')) == 'consumable_material' %}selected{% endif %}>
+                Расходуемый материал
+            </option>
+        </select>
+
+        <label for="stat_bonus">Бонус к характеристикам:</label>
+        <input
+            type="number"
+            id="stat_bonus"
+            name="stat_bonus"
+            min="0"
+            step="1"
+            required
+            value="{{ old.stat_bonus|default(editing.stat_bonus|default(0)) }}"
+        >
+
+        {% set selected_rarity = old.rarity|default(editing.rarity|default('common')) %}
+
+    <fieldset>
+        <legend>Редкость:</legend>
+
+        <div>
+            <input type="radio" id="rarity_common" name="rarity" value="common" {% if selected_rarity == 'common' %}checked{% endif %} required>
+            <label for="rarity_common">Обычный</label>
+        </div>
+
+        <div>
+            <input type="radio" id="rarity_rare" name="rarity" value="rare" {% if selected_rarity == 'rare' %}checked{% endif %}>
+            <label for="rarity_rare">Редкий</label>
+        </div>
+
+        <div>
+            <input type="radio" id="rarity_epic" name="rarity" value="epic" {% if selected_rarity == 'epic' %}checked{% endif %}>
+            <label for="rarity_epic">Эпический</label>
+        </div>
+
+        <div>
+            <input type="radio" id="rarity_mythic" name="rarity" value="mythic" {% if selected_rarity == 'mythic' %}checked{% endif %}>
+            <label for="rarity_mythic">Мифический</label>
+        </div>
+
+        <div>
+            <input type="radio" id="rarity_legendary" name="rarity" value="legendary" {% if selected_rarity == 'legendary' %}checked{% endif %}>
+            <label for="rarity_legendary">Легендарный</label>
+        </div>
+    </fieldset>
+
+        <label for="description">Описание:</label>
+        <textarea
+            id="description"
+            name="description"
+            maxlength="1000"
+            required
+        >{{ old.description|default(editing.description|default('')) }}</textarea>
+
+        <button type="submit">
+            {% if editing is not same as(false) %}
+                Сохранить изменения
+            {% else %}
+                Добавить предмет
+            {% endif %}
+        </button>
+
+        {% if editing is not same as(false) %}
+            <a href="/admin_items.php">Отмена</a>
+        {% endif %}
+    </form>
+
+    <hr>
+
+    <h3>Поиск предметов</h3>
+
+    <form method="GET" action="/admin_items.php">
+        <label for="search-name">Название:</label>
+        <input
+            type="text"
+            id="search-name"
+            name="name"
+            value="{{ filters.name }}"
+            maxlength="50"
+        >
+
+        <label for="search-type">Тип:</label>
+        <select id="search-type" name="type">
+            <option value="">Все типы</option>
+            <option value="weapon" {% if filters.type == 'weapon' %}selected{% endif %}>Оружие</option>
+            <option value="armor" {% if filters.type == 'armor' %}selected{% endif %}>Броня</option>
+            <option value="artifact" {% if filters.type == 'artifact' %}selected{% endif %}>Артефакт</option>
+            <option value="consumable_material" {% if filters.type == 'consumable_material' %}selected{% endif %}>Расходуемый материал</option>
+        </select>
+
+        <label for="search-rarity">Редкость:</label>
+        <select id="search-rarity" name="rarity">
+            <option value="">Любая редкость</option>
+            <option value="common" {% if filters.rarity == 'common' %}selected{% endif %}>Обычный</option>
+            <option value="rare" {% if filters.rarity == 'rare' %}selected{% endif %}>Редкий</option>
+            <option value="epic" {% if filters.rarity == 'epic' %}selected{% endif %}>Эпический</option>
+            <option value="mythic" {% if filters.rarity == 'mythic' %}selected{% endif %}>Мифический</option>
+            <option value="legendary" {% if filters.rarity == 'legendary' %}selected{% endif %}>Легендарный</option>
+        </select>
+
+        <button type="submit">Найти</button>
+        <a href="/admin_items.php">Сбросить</a>
+    </form>
+
+    <hr>
+
+    <h3>Список предметов</h3>
+
+    {% if items is empty %}
+        <p>Предметы не найдены.</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Тип</th>
+                    <th>Бонус</th>
+                    <th>Редкость</th>
+                    <th>Описание</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.type }}</td>
+                        <td>{{ item.stat_bonus|default(0) }}</td>
+                        <td>{{ item.rarity }}</td>
+                        <td>{{ item.description }}</td>
+                        <td>
+                            <a href="/admin_items.php?edit={{ item.id }}">Изменить</a>
+
+                            <form method="POST" action="/admin_items.php">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="id" value="{{ item.id }}">
+                                <button type="submit">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</section>
+
+<script>
+// Клиентская проверка формы предмета (дублирует серверную валидацию)
+document.querySelectorAll('form').forEach(function (form) {
+    if (!form.querySelector('#stat_bonus')) { return; }
+    form.addEventListener('submit', function (e) {
+        var errors = [];
+        var name = form.querySelector('#name').value.trim();
+        var bonus = form.querySelector('#stat_bonus').value;
+        var desc = form.querySelector('#description').value.trim();
+        if (name.length < 2 || name.length > 100) { errors.push('Название: от 2 до 100 символов.'); }
+        if (!/^\d+$/.test(bonus)) { errors.push('Бонус должен быть целым неотрицательным числом.'); }
+        if (desc.length === 0 || desc.length > 1000) { errors.push('Описание: от 1 до 1000 символов.'); }
+        if (!form.querySelector('#type').value) { errors.push('Выберите тип предмета.'); }
+        if (errors.length) { e.preventDefault(); alert(errors.join('\n')); }
+    });
+});
+</script>
+
+{% endblock %}
