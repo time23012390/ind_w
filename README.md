@@ -135,10 +135,15 @@ $gameController->index();
 Пример получения персонажа:
 
 ```php
-public function getByUserId(int $userId): array|false
-{
-    // SQL-запрос для получения персонажа пользователя
-}
+public function getById(int $id): array|false
+    {
+        $sql = "SELECT id, username, email, role, created_at FROM users WHERE id = :id";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch();
+    }
 ```
 
 Метод принимает идентификатор пользователя и возвращает данные его персонажа. Если запись не найдена, возвращается `false`.
@@ -194,15 +199,9 @@ public function getByUserId(int $userId): array|false
 Для отображения прогресса используются вычисления:
 
 ```php
-$hpPercent = min(
-    100,
-    max(0, round($character['hp'] / $maxHp * 100))
-);
+$hpPercent = min(100, max(0, round($character['hp'] / $maxHp * 100)));
 
-$xpPercent = min(
-    100,
-    max(0, round($character['xp'] / $maxXp * 100))
-);
+$xpPercent = min(100, max(0, round($character['xp'] / $maxXp * 100)));
 ```
 
 Полученные значения используются в CSS для изменения ширины полос прогресса.
@@ -255,9 +254,22 @@ $passwordHash = password_hash(
 При входе пользователя система получает соответствующую запись из базы данных и проверяет введённый пароль:
 
 ```php
-if (password_verify($password, $user['password_hash'])) {
-    // Успешная авторизация
-}
+public function verifyPassword(string $email, string $password): array|false
+    {
+        $user = $this->getByEmail($email);
+
+        if(!$user) {
+            return false;
+        }
+
+        if(!password_verify($password, $user['password_hash'])) {
+            return false;
+        }
+
+        unset($user['password_hash']);
+
+        return $user;
+    }
 ```
 
 Если проверка успешна, создаётся авторизованная сессия пользователя.
@@ -302,8 +314,6 @@ if (!$this->auth->isAuthenticated()) {
 - **Серверная валидация** — проверка входных данных перед обработкой.
 - **PHP-сессии** — хранение состояния авторизации.
 - **Twig autoescape** — автоматическое экранирование выводимых значений для снижения риска XSS-атак.
-
-CAPTCHA не используется, поскольку в рамках проекта достаточно реализации основной системы аутентификации.
 
 ## 7. Представление данных с помощью Twig
 
@@ -437,11 +447,3 @@ http://localhost:8000
 В проекте применены принципы модульной организации кода, разделения бизнес-логики и представления, работы с реляционной базой данных и защиты веб-приложений.
 
 Реализация проекта позволила закрепить навыки программирования на PHP, работы с PostgreSQL и PDO, использования Twig, обработки HTTP-запросов, управления сессиями и разграничения прав доступа.
-
-## 12. Автор
-
-**Проект:** RPG Clicker  
-**Тип работы:** индивидуальный учебный проект  
-**Язык программирования:** PHP  
-**База данных:** PostgreSQL  
-**Шаблонизатор:** Twig
